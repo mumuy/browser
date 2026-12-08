@@ -28,7 +28,7 @@ export default {
         }
         return isMatch;
     },
-    async version() {
+    async version(){
         let version = this.parse().version;
         if(globalThis?.navigator?.userAgentData){
             const uaData = await globalThis.navigator.userAgentData.getHighEntropyValues([

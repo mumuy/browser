@@ -9,6 +9,7 @@ import _OpenBSD from './system/OpenBSD.js';
 import _Debian from './system/Debian.js';
 import _Deepin from './system/Deepin.js';
 import _iOS from './system/iOS.js';
+import _iPadOS from './system/iPadOS.js';
 import _Windows_Phone from './system/Windows Phone.js';
 import _BlackBerry from './system/BlackBerry.js';
 import _MeeGo from './system/MeeGo.js';
@@ -30,7 +31,7 @@ import _Fuchsia from './system/Fuchsia.js';
 import userAgent from './runtime/userAgent.js';
 import globalThis from './runtime/globalThis.js';
 
-const systemList = [_Windows, _Linux, _macOS, _Android, _HarmonyOS, _Ubuntu, _FreeBSD, _OpenBSD, _Debian, _Deepin, _iOS, _Windows_Phone, _BlackBerry, _MeeGo, _Symbian, _Chrome_OS, _WebOS, _UOS, _CentOS, _Fedora, _Gentoo, _Red_Hat, _SUSE, _Slackware, _Wear_OS, _Tizen, _watchOS, _Fuchsia];
+const systemList = [_Windows, _Linux, _macOS, _Android, _HarmonyOS, _Ubuntu, _FreeBSD, _OpenBSD, _Debian, _Deepin, _iOS, _iPadOS, _Windows_Phone, _BlackBerry, _MeeGo, _Symbian, _Chrome_OS, _WebOS, _UOS, _CentOS, _Fedora, _Gentoo, _Red_Hat, _SUSE, _Slackware, _Wear_OS, _Tizen, _watchOS, _Fuchsia];
 systemList.forEach(item=>{
     if(!item.is){
         item.is = async function(){

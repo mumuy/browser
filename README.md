@@ -213,6 +213,7 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>macOS</td><td>苹果电脑操作系统</td></tr>
         <tr><td>Android</td><td>谷歌开源移动端操作系统</td></tr>
         <tr><td>iOS</td><td>苹果手机操作系统</td></tr>
+        <tr><td>iPadOS</td><td>苹果平板操作系统</td></tr>
         <tr><td>Windows Phone</td><td>微软操作系统</td></tr>
         <tr><td>BlackBerry</td><td>黑莓操作系统</td></tr>
         <tr><td>MeeGo</td><td>诺基亚与英特尔开源操作系统</td></tr>
