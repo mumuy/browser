@@ -4,8 +4,8 @@ export default {
     name:'Sogouspider',
     parse(ua = userAgent){
         return {
-            is:ua.match(/Sogou (\S+) Spider\/([\d.]+)/i),
-            version:ua.match(/Sogou (\S+) Spider\/([\d.]+)/i)?.[1]||''
+            is:/sogou\s+\S+\s+spider\/[\d.]+/i.test(ua),
+            version:ua.match(/sogou\s+\S+\s+spider\/([\d.]+)/i)?.[1]||''
         };
     }
 }

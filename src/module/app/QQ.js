@@ -4,7 +4,7 @@ export default {
     name:'QQ',
     parse(ua = userAgent){
         return {
-            is:ua.includes('QQ/'),
+            is:ua.includes('QQ/')&&!ua.includes('QQBrowser'),
             version:ua.match(/QQ\/([\d.]+)/)?.[1]||'',
         };
     }

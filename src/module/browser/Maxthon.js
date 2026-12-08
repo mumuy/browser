@@ -19,6 +19,6 @@ export default {
         };
     },
     is(){
-        return this.parse().is||globalThis?.maxthon;
+        return !!(this.parse().is||globalThis?.maxthon);
     }
 }

@@ -318,7 +318,7 @@ let getTemplate = function(info){
                         <p class="title">设备内存</p>
                         <p class="subtitle">Device Memory</p>
                     </td>
-                    <td>${info.deviceMemory}</td>
+                    <td>${info.deviceMemory||''}</td>
                 </tr>
                 <tr>
                     <td class="th">
@@ -389,14 +389,14 @@ let getTemplate = function(info){
                         <p class="title">剩余电量</p>
                         <p class="subtitle">Battery</p>
                     </td>
-                    <td>${info.battery>=0?info.battery*100+'%':''}</td>
+                    <td>${info.battery==null?'':Math.round(info.battery*100)+'%'}</td>
                 </tr>
                 <tr>
                     <td class="th">
                         <p class="title">是否充电</p>
                         <p class="subtitle">is charging</p>
                     </td>
-                    <td>${info.isCharging?'<span class="text-green">是</span> <span class="text-green-light">(true)</span>':'<span class="text-red">否</span> <span class="text-red-light">(false)</span>'}</td>
+                    <td>${info.isCharging==null?'':(info.isCharging?'<span class="text-green">是</span> <span class="text-green-light">(true)</span>':'<span class="text-red">否</span> <span class="text-red-light">(false)</span>')}</td>
                 </tr>
                 <tr>
                     <td class="th">
@@ -424,7 +424,7 @@ let getTemplate = function(info){
                         <p class="title">Cookie是否可用</p>
                         <p class="subtitle">Cookie Enabled</p>
                     </td>
-                    <td>${info.cookieEnabled?'<span class="text-green">是</span> <span class="text-green-light">(true)</span>':'<span class="text-red">否</span> <span class="text-red-light">(false)</span>'}</td>
+                    <td>${info.cookieEnabled==null?'':(info.cookieEnabled?'<span class="text-green">是</span> <span class="text-green-light">(true)</span>':'<span class="text-red">否</span> <span class="text-red-light">(false)</span>')}</td>
                 </tr>
                 <tr>
                     <td class="th">
@@ -475,5 +475,7 @@ browser.getInfo().then(function(info){
     `;
     browser.getFingerprint().then(function(fingerprint){
         document.querySelector('#fingerprint').innerText = fingerprint.value;
+    }).catch(function(){
+        document.querySelector('#fingerprint').innerText = '';
     });
-});
+}).catch(function(){});

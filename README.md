@@ -8,7 +8,7 @@
 
 该 Javascript 库 / 模块可以用于前端也可以用于后端 Nodejs 中。
 
-1. 直接下载browser.js，然后使用 `<script>`标签引入，可以得到全局函数 `browser`.
+1. 直接下载 dist/browser.min.js，然后使用 `<script>`标签引入，可以得到全局函数 `browser`.
 2. 使用 npm 进行包管理，具体为：
 
     > **npm install browser-tool**
@@ -26,6 +26,9 @@ let networkInfo = await browser.getInfo(['network']);
 
 // 获取浏览器详细信息 - 全部字段
 let info = await browser.getInfo();
+
+// 结果按会话缓存，电量、IP、刷新率等会变化的字段要重新采集时第二个参数传 true
+let latest = await browser.getInfo(['battery','network'],true);
 ```
 #### 返回
 ```js
@@ -35,24 +38,35 @@ let info = await browser.getInfo();
     "engine": "Blink",                  // 浏览器渲染引擎
     "system": "Windows",                // 操作系统名称
     "systemVersion": '10',              // 操作系统版本
-    "platform": "Win32",                // 系统平台
+    "platform": "Win32",                // 系统平台(Win32/Win64/WinARM/WinCE/MacIntel/iPhone…及 x64/ARM64/ARM32)
     "screenFPS":60,                     // 屏幕刷新率
     "screenWidth":1920,                 // 屏幕宽度
     "screenHeight":800,                 // 屏幕高度
-    "screenOrientation":'landscape-primary',    // 浏览器屏幕方向
+    "screenOrientation":'landscape-primary',    // 浏览器屏幕方向(无法获取为空串)
     "clientWidth":1920,                 // 浏览器可视区域宽度
     "clientHeight":640,                 // 浏览器可视区域高度
     "device": "PC",                     // 设备类型
     "devicePixelRatio":1,               // 设备分辨率比
-    "deviceMemory":8,                   // 设备大致内存大小
-    "architecture": "x86",              // 芯片架构
-    "bitness": 64,                      // CPU架构位数
+    "deviceMemory":8,                   // 设备大致内存大小(不支持该 API 为 null)
+    "architecture": "x86",              // 芯片架构(Apple/Android 无 Client Hints，为推断值)
+    "bitness": 64,                      // CPU架构位数(Apple/Android 为推断值)
     "gpu": "Google",                    // GPU厂商
     "gpuModel": "Vulkan 1.3.0",         // GPU型号
-    "ip":'8.8.8.8',                     // IP地址
-    "language": "zh_CN",                // 所用语言
-    "network": "wifi",                  // 网络类型
-    "timezone":'Asia/Shanghai',         // 所处时区
+    "ip":'8.8.8.8',                     // IP地址(WebRTC 探测，优先公网地址；关闭或无公网时可能为局域网地址，探测不到为空串)
+    "bandWidth":10,                     // 网络带宽(Mbps)
+    "isOnline": true,                   // 是否联网
+    "language": "zh_CN",                // 所用语言(无法获取为空串)
+    "network": "wifi",                  // 网络类型(无法判断为空串)
+    "timezone":'Asia/Shanghai',         // 所处时区(无法获取为空串)
+    "timezoneOffset":8,                 // 时区偏移(小时)
+    "battery":0.86,                     // 电池电量(0~1)，无法获取为 null
+    "isCharging":false,                 // 是否充电，无法获取为 null
+    "cookieEnabled":true,               // 是否启用 Cookie，无法获取为 null
+    "cores":8,                          // CPU 逻辑核心数
+    "screenColorDepth":24,              // 屏幕颜色深度
+    "screenPixelDepth":24,              // 屏幕像素深度
+    "screenDesignWidth":1920,           // 屏幕设计宽度
+    "screenDesignHeight":1080,          // 屏幕设计高度
     "isWebview": false,                 // 是否Webview(仅Android有效)
     "isRobot": false,                     // 是否搜索引擎蜘蛛程序
     "isTouch": false,                   // 是否为触屏
@@ -105,8 +119,8 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>Konqueror</td><td>开源Web浏览器和文件管理器</td></tr>
         <tr><td>SeaMonkey</td><td>丰年虾浏览器，Mozilla基金会建构</td></tr>
         <tr><td>Epiphany</td><td>GNOME 桌面下的主力浏览器</td></tr>
-        <tr><td>Whate</td><td>韩国互联网公司Naver推出浏览器</td></tr>
-        <tr><td>WaterFox</td><td>水狐浏览器(基于Firefox源码二次开发)</td></tr>
+        <tr><td>Whale</td><td>韩国互联网公司Naver推出浏览器</td></tr>
+        <tr><td>Waterfox</td><td>水狐浏览器(基于Firefox源码二次开发)</td></tr>
         <tr><td rowspan="16">国内浏览器</td><td>360</td><td>360浏览器(手机版)</td></tr>
         <tr><td>360SE</td><td>360安全浏览器</td></tr>
         <tr><td>360EE</td><td>360极速浏览器</td></tr>
@@ -114,7 +128,7 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>360ENT</td><td>360企业安全浏览器</td></tr>
         <tr><td>UC</td><td>UC浏览器</td></tr>
         <tr><td>QQBrowser</td><td>QQ浏览器</td></tr>
-        <tr><td>Baidu</td><td>百度浏览器</td></tr>
+        <tr><td>BaiduBrowser</td><td>百度浏览器</td></tr>
         <tr><td>Maxthon</td><td>傲游浏览器</td></tr>
         <tr><td>Sogou</td><td>搜狗浏览器</td></tr>
         <tr><td>Liebao</td><td>猎豹浏览器</td></tr>
@@ -133,7 +147,7 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>Samsung</td><td>三星浏览器</td></tr>
         <tr><td>Lenovo</td><td>联想浏览器</td></tr>
         <tr><td>nubia</td><td>努比亚浏览器</td></tr>
-        <tr><td rowspan="20">客户端</td><td>QQ</td><td>QQ客户端</td></tr>
+        <tr><td rowspan="21">客户端</td><td>QQ</td><td>QQ客户端</td></tr>
         <tr><td>Wechat</td><td>微信手机客户端</td></tr>
         <tr><td>WechatWork</td><td>企业微信客户端</td></tr>
         <tr><td>Taobao</td><td>淘宝手机客户端</td></tr>
@@ -146,15 +160,16 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>Douyin</td><td>抖音客户端</td></tr>
         <tr><td>Toutiao</td><td>头条客户端</td></tr>
         <tr><td>Facebook</td><td>Facebook客户端</td></tr>
-        <tr><td>Whatsapp</td><td>Whatsapp客户端</td></tr>
+        <tr><td>WhatsApp</td><td>WhatsApp客户端</td></tr>
         <tr><td>TikTok</td><td>TikTok客户端</td></tr>
         <tr><td>Line</td><td>Line客户端</td></tr>
         <tr><td>Telegram</td><td>Telegram客户端</td></tr>
         <tr><td>Instagram</td><td>Instagram客户端</td></tr>
         <tr><td>X</td><td>X客户端（原Twitter）</td></tr>
         <tr><td>Snapchat</td><td>Snapchat客户端</td></tr>
-        <tr><td rowspan="23">爬虫</td>
-        <td>Googlebot</td><td>谷歌爬虫</td></tr>
+        <tr><td>Baidu</td><td>百度客户端</td></tr>
+        <tr><td rowspan="32">爬虫</td>
+        <td>Googlebot</td><td>谷歌爬虫(含 AdsBot-Google、Mediapartners-Google、GoogleOther、Google-Extended)</td></tr>
         <tr><td>Baiduspider</td><td>百度爬虫</td></tr>
         <tr><td>Sogouspider</td><td>搜狗爬虫</td></tr>
         <tr><td>Bingbot</td><td>必应爬虫</td></tr>
@@ -165,17 +180,26 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>YandexBot</td><td>Yandex搜索引擎爬虫</td></tr>
         <tr><td>Yahoo</td><td>雅虎蜘蛛</td></tr>
         <tr><td>TelegramBot</td><td>Telegram蜘蛛</td></tr>
-        <tr><td>ChatGPT</td><td>ChatGPT蜘蛛</td></tr>
+        <tr><td>ChatGPT</td><td>OpenAI 蜘蛛(GPTBot、OAI-SearchBot、ChatGPT-User)</td></tr>
         <tr><td>Twitterbot</td><td>Twitter蜘蛛</td></tr>
-        <tr><td>ClaudeBot</td><td>Claude Code蜘蛛</td></tr>
+        <tr><td>ClaudeBot</td><td>Anthropic 蜘蛛(ClaudeBot、Claude-User、anthropic-ai)</td></tr>
         <tr><td>DuckDuckBot</td><td>DuckDuckGo蜘蛛</td></tr>
         <tr><td>Amazonbot</td><td>亚马逊蜘蛛</td></tr>
-        <tr><td>Google-Extended</td><td>谷歌AI蜘蛛</td></tr>
         <tr><td>Applebot</td><td>苹果蜘蛛</td></tr>
         <tr><td>PetalBot</td><td>华为搜索蜘蛛</td></tr>
         <tr><td>MJ12bot</td><td>Majestic SEO 链接分析</td></tr>
         <tr><td>AhrefsBot</td><td>AhrefsBot 外链分析</td></tr>
+        <tr><td>PerplexityBot</td><td>Perplexity AI 爬虫</td></tr>
+        <tr><td>FacebookBot</td><td>Meta AI 蜘蛛(FacebookBot、meta-external*)</td></tr>
+        <tr><td>GrokBot</td><td>xAI Grok 蜘蛛(GrokBot、Grok-DeepSearch)</td></tr>
+        <tr><td>CCBot</td><td>Common Crawl 爬虫</td></tr>
+        <tr><td>DuckAssistBot</td><td>DuckDuckGo AI 助手爬虫</td></tr>
         <tr><td>SemrushBot</td><td>SEO综合分析</td></tr>
+        <tr><td>LinkedInBot</td><td>领英链接预览蜘蛛</td></tr>
+        <tr><td>Discordbot</td><td>Discord链接预览蜘蛛</td></tr>
+        <tr><td>Slackbot</td><td>Slack蜘蛛(Slackbot、Slackbot-LinkExpanding、Slack-ImgProxy)</td></tr>
+        <tr><td>Pinterestbot</td><td>Pinterest Rich Pins 蜘蛛</td></tr>
+        <tr><td>Redditbot</td><td>Reddit链接预览蜘蛛</td></tr>
         <tr><td>Headless</td><td>谷歌无头浏览器</td></tr>
     </tbody>
 </table>
@@ -261,6 +285,10 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>iPod</td><td>苹果音乐播放器</td></tr>
         <tr><td>iPad</td><td>苹果平板</td></tr>
         <tr><td>Android</td><td>安卓系统</td></tr>
+        <tr><td>WinARM</td><td>Windows ARM(含 Windows RT)</td></tr>
+        <tr><td>x64</td><td>由 User-Agent Client Hints 探测到的 64 位 x86 平台</td></tr>
+        <tr><td>ARM64</td><td>由 User-Agent Client Hints 探测到的 64 位 ARM 平台</td></tr>
+        <tr><td>ARM32</td><td>由 User-Agent Client Hints 探测到的 32 位 ARM 平台</td></tr>
         <tr><td colspan="2">...</td></tr>
     </tbody>
 </table>

@@ -1,10 +1,10 @@
 import userAgent from '../runtime/userAgent.js';
-import globalThis from '../runtime/globalThis.js';
+import getHighEntropyValues from '../utils/getHighEntropyValues.js';
 
 export default {
     name:'Windows',
     parse(ua = userAgent){
-        let version_number  = ua.match(/^Mozilla\/\d.0 \(Windows NT ([\d.]+)[;)].*$/)?.[1]||'';
+        let version_number  = ua.match(/Windows NT ([\d.]+)/)?.[1]||'';
         let version_code = '';
         let hash = {
             '10.0':'10',
@@ -20,7 +20,8 @@ export default {
             '4.0':'NT',
             '4.90':'ME'
         };
-        if(ua.match(/ARM/)){
+        // 只认 Windows RT 的 "; ARM;" 写法，Windows 11 ARM 的 UA 带 ARM64 不是 RT
+        if(ua.match(/;\s*ARM;/)){
             version_code = 'RT';
         }else if(ua.match(/Windows CE/)){
             version_code = 'CE';
@@ -34,15 +35,13 @@ export default {
     },
     async version(){
         let version = this.parse().version;
-        if(globalThis?.navigator?.userAgentData){
-            const uaData = await globalThis.navigator.userAgentData.getHighEntropyValues(["platformVersion"]);
-            if (uaData.platform === "Windows") {
-                const majorPlatformVersion = parseInt(uaData.platformVersion.split('.')[0]);
-                if(majorPlatformVersion>=13){
-                    version = '11';
-                }else{
-                    version = '10';
-                }
+        const uaData = await getHighEntropyValues();
+        if (uaData.platform === "Windows") {
+            const majorPlatformVersion = parseInt(uaData.platformVersion.split('.')[0]);
+            if(majorPlatformVersion>=13){
+                version = '11';
+            }else{
+                version = '10';
             }
         }
         return version;

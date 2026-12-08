@@ -1,5 +1,4 @@
 import userAgent from '../runtime/userAgent.js';
-import globalThis from '../runtime/globalThis.js';
 import _Tizen from '../system/Tizen.js';
 import _watchOS from '../system/watchOS.js';
 import _Wear_OS from '../system/Wear OS.js';
@@ -7,14 +6,16 @@ import _Wear_OS from '../system/Wear OS.js';
 export default {
     name:'Wearable',
     parse(ua = userAgent){
+        let tizen = _Tizen.parse(ua);
+        let watchos = _watchOS.parse(ua);
+        let wearos = _Wear_OS.parse(ua);
         return {
-            is: _Tizen.parse(ua).is
-                ||_watchOS.parse(ua).is
-                ||_Wear_OS.parse(ua).is
-                ||userAgent.includes('Wearable'),
-            version:_Tizen.parse(ua).version
-                ||_watchOS.parse(ua).version
-                ||_Wear_OS.parse(ua).version
+            is: tizen.is
+                ||watchos.is
+                ||wearos.is,
+            version:tizen.version
+                ||watchos.version
+                ||wearos.version
         };
     }
 }

@@ -32,13 +32,13 @@ export default {
                 compressor.connect(context.destination);
                 oscillator.start(0);
                 context.startRendering();
-                let hander = setTimeout(function(){
+                let handler = setTimeout(function(){
                     context.oncomplete = function(){};
-                    context = null,
+                    context = null;
                     resolve(getMD5('audio Timeout'));
                 }, 1000);
                 context.oncomplete = function(data) {
-                    hander&&clearTimeout(hander);
+                    handler&&clearTimeout(handler);
                     let result = data.renderedBuffer.getChannelData(0).slice(4500, 5e3).reduce(function(n, t) {
                         return n + Math.abs(t)
                     }, 0).toString();

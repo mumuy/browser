@@ -3,7 +3,7 @@ import globalThis from '../runtime/globalThis.js';
 const GetDeviceInfo = () => {
     return new Promise((resolve) => {
         if(globalThis?.webkit?.messageHandlers?.excuteCmd){
-            const randomCv = `cv_${Date.now() % 100000}${Math.floor(Math.random()) * 100}`;
+            const randomCv = `cv_${Date.now() % 100000}${Math.floor(Math.random() * 100)}`;
             const params = { key: 'GetDeviceInfo', data: {}, callback: randomCv };
             const Data = JSON.stringify(params);
             globalThis.webkit.messageHandlers.excuteCmd.postMessage(Data);

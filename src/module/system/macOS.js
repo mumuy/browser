@@ -1,5 +1,6 @@
 import userAgent from '../runtime/userAgent.js';
 import globalThis from '../runtime/globalThis.js';
+import getHighEntropyValues from '../utils/getHighEntropyValues.js';
 
 // macOS 11 起 WebKit 把 UA 中的系统版本令牌冻结在 10_15_7，只有 Safari 的 Version/ 令牌继续跟随真实系统版本
 // Safari 14~18 对应 macOS 11~15，Safari 26 起与系统同号，次版本两边同步发布
@@ -26,13 +27,9 @@ export default {
     },
     async is(){
         let isMatch = this.parse().is;
-        if(globalThis?.navigator?.userAgentData){
-            const uaData = await globalThis.navigator.userAgentData.getHighEntropyValues([
-                "platform"
-            ]);
-            if(uaData.platform){
-                return uaData.platform === "macOS";
-            }
+        const uaData = await getHighEntropyValues();
+        if(uaData.platform){
+            return uaData.platform === "macOS";
         }
         // iPadOS 桌面版 UA 冻结为 Macintosh，真机 Mac 不支持触控
         if(globalThis?.navigator?.platform === 'MacIntel' && globalThis?.navigator?.maxTouchPoints > 1){
@@ -42,13 +39,9 @@ export default {
     },
     async version(){
         let version = this.parse().version;
-        if(globalThis?.navigator?.userAgentData){
-            const uaData = await globalThis.navigator.userAgentData.getHighEntropyValues([
-                "platformVersion"
-            ]);
-            if(uaData.platform === "macOS"){
-                version = uaData.platformVersion||version;
-            }
+        const uaData = await getHighEntropyValues();
+        if(uaData.platform === "macOS"){
+            version = uaData.platformVersion||version;
         }
         return version;
     }

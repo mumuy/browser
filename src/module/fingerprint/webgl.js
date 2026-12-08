@@ -4,7 +4,11 @@ import getMD5 from '../utils/getMD5.js';
 export default {
     name:'webgl',
     async getInfo(){
-        let $canvas = globalThis.document.createElement("canvas");
+        let $canvas = globalThis?.document?.createElement("canvas");
+        if(!$canvas){
+            // Node、Web Worker 等无 DOM 环境
+            return getMD5('webgl error');
+        }
         $canvas.width = 256;
         $canvas.height = 128;
         let webgl = $canvas.getContext("webgl2", {
@@ -18,6 +22,10 @@ export default {
         }) || $canvas.getContext("moz-webgl", {
             preserveDrawingBuffer: true
         });
+        if(!webgl){
+            // GPU 被禁用或软件渲染关闭时取不到上下文
+            return getMD5('webgl error');
+        }
         let buffer = webgl.createBuffer();
         webgl.bindBuffer(webgl.ARRAY_BUFFER, buffer);
         let sign = new Float32Array([-.2, -.9, 0, .4, -.26, 0, 0, .7321, 0]);
@@ -43,11 +51,12 @@ export default {
         webgl.drawArrays(webgl.TRIANGLE_STRIP, 0, buffer.numItems);
         let unit = new Uint8Array(131072);
         webgl.readPixels(0, 0, 256, 128, webgl.RGBA, webgl.UNSIGNED_BYTE, unit);
-        let hash = JSON.stringify(unit).replace(/,?"[0-9]+":/g, "");
+        // 与 JSON.stringify 再去键名的结果逐字符一致，省掉大对象序列化和全局正则
+        let hash = '{'+unit.join('')+'}';
+        webgl.getExtension('WEBGL_lose_context')?.loseContext();
         if("" == hash.replace(/^{[0]+}$/g, "")){
             return 'n/a';
-        }else{
-            return getMD5(hash);
-        };
+        }
+        return getMD5(hash);
     }
 };

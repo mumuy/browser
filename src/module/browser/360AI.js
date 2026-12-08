@@ -19,7 +19,7 @@ export default {
     async is(){
         let isMatch = this.parse().is;
         if(await _360.is()){
-            if(globalThis?.navigator?.userAgentData?.brands.filter(item=>item.brand=='Not.A/Brand').length&&!getMime("type", "application/gameplugin")){
+            if(globalThis?.navigator?.userAgentData?.brands?.filter(item=>item.brand=='Not.A/Brand').length&&!getMime("type", "application/gameplugin")){
                 isMatch = true;
             }
         }

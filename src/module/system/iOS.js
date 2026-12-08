@@ -1,5 +1,5 @@
 import userAgent from '../runtime/userAgent.js';
-import globalThis from '../runtime/globalThis.js';
+import getHighEntropyValues from '../utils/getHighEntropyValues.js';
 
 // iOS 26 起 WebKit 把 UA 中的系统版本令牌冻结在 18_x，只有 Safari 的 Version/ 令牌继续跟随真实系统版本
 function getVersionFromUA(ua){
@@ -19,24 +19,16 @@ export default {
     async is(){
         let isMatch = this.parse().is;
         if(!isMatch){
-            if(globalThis?.navigator?.userAgentData){
-                const uaData = await globalThis.navigator.userAgentData.getHighEntropyValues([
-                    "platform"
-                ]);
-                return uaData.platform === "iOS";
-            }
+            const uaData = await getHighEntropyValues();
+            return uaData.platform === "iOS";
         }
         return isMatch;
     },
     async version(){
         let version = this.parse().version;
-        if(globalThis?.navigator?.userAgentData){
-            const uaData = await globalThis.navigator.userAgentData.getHighEntropyValues([
-                "platformVersion"
-            ]);
-            if(uaData.platform === "iOS"){
-                version = uaData.platformVersion||version;
-            }
+        const uaData = await getHighEntropyValues();
+        if(uaData.platform === "iOS"){
+            version = uaData.platformVersion||version;
         }
         return version;
     }

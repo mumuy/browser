@@ -6,7 +6,8 @@ export default {
         return {
             is:ua.includes('Mobi')
                 ||ua.includes('iPh')
-                ||ua.includes('480')
+                ||ua.includes('480x')
+                ||ua.includes('x480')
         };
     }
 }

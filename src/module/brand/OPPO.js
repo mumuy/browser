@@ -4,8 +4,7 @@ export default {
     name:'OPPO',
     parse(ua = userAgent){
         return {
-            is:ua.includes('HeyTapBrowser')
-                ||ua.includes('OPPO'),
+            is:ua.includes('HeyTapBrowser'),
             version:ua.match(/HeyTapBrowser\/([\d.]+)/)?.[1]||'',
         };
     }

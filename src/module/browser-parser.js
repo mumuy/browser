@@ -93,14 +93,23 @@ import _Yahoo from './robot/Yahoo.js';
 import _ChatGPT from './robot/ChatGPT.js';
 import _ClaudeBot from './robot/ClaudeBot.js';
 import _DuckDuckBot from './robot/DuckDuckBot.js';
-import _Google_Extended from './robot/Google-Extended.js';
 import _Amazonbot from './robot/Amazonbot.js';
 import _Applebot from './robot/Applebot.js';
 import _PetalBot from './robot/PetalBot.js';
 import _Headless from './robot/Headless.js';
+import _CCBot from './robot/CCBot.js';
+import _DuckAssistBot from './robot/DuckAssistBot.js';
+import _PerplexityBot from './robot/PerplexityBot.js';
+import _FacebookBot from './robot/FacebookBot.js';
+import _GrokBot from './robot/GrokBot.js';
 import _AhrefsBot from './robot/AhrefsBot.js';
 import _SemrushBot from './robot/SemrushBot.js';
 import _MJ12bot from './robot/MJ12bot.js';
+import _LinkedInBot from './robot/LinkedInBot.js';
+import _Discordbot from './robot/Discordbot.js';
+import _Slackbot from './robot/Slackbot.js';
+import _Pinterestbot from './robot/Pinterestbot.js';
+import _Redditbot from './robot/Redditbot.js';
 
 // 渲染引擎
 import _WebKit from './engine/WebKit.js';
@@ -117,7 +126,7 @@ import userAgent from './runtime/userAgent.js';
 const browserList = [_Safari, _Chrome, _Edge, _IE, _Firefox, _Firefox_Focus, _Chromium, _Opera, _Opera_GX, _Vivaldi, _Yandex, _Brave, _Arora, _Lunascape, _QupZilla, _Coc_Coc, _Kindle, _Iceweasel, _Konqueror, _SeaMonkey, _Epiphany, _Whale, _360, _360EE, _360SE, _360EE_macOS, _360AI, _360AI_macOS, _360ENT, _UC, _QQBrowser, _BaiduBrowser, _Maxthon, _Sogou, _Liebao, _2345Browser, _115Browser, _TheWorld, _Quark, _Qiyu, _Waterfox];
 const brandList = [_HONOR, _Huawei, _OPPO, _Vivo, _Xiaomi, _Meizu, _OnePlus, _Samsung, _Lenovo, _nubia];
 const appList = [_QQ, _Baidu, _Wechat, _WechatWork, _Taobao, _Alipay, _Weibo, _Douban, _Suning, _iQIYI, _DingTalk, _Douyin, _Toutiao, _Facebook, _WhatsApp, _TikTok, _Line, _Telegram, _Instagram, _X, _Snapchat];
-const robotList = [_Twitterbot, _TelegramBot, _Googlebot, _Baiduspider, _Sogouspider, _Bingbot, _360Spider, _Bytespider, _YisouSpider, _YodaoBot, _YandexBot, _Yahoo, _ChatGPT, _ClaudeBot, _DuckDuckBot, _Google_Extended, _Amazonbot, _Applebot, _PetalBot, _Headless, _AhrefsBot, _SemrushBot, _MJ12bot];
+const robotList = [_Twitterbot, _TelegramBot, _Googlebot, _Baiduspider, _Sogouspider, _Bingbot, _360Spider, _Bytespider, _YisouSpider, _YodaoBot, _YandexBot, _Yahoo, _ChatGPT, _ClaudeBot, _DuckDuckBot, _Amazonbot, _Applebot, _PetalBot, _Headless, _AhrefsBot, _SemrushBot, _MJ12bot, _CCBot, _DuckAssistBot, _PerplexityBot, _FacebookBot, _GrokBot, _LinkedInBot, _Discordbot, _Slackbot, _Pinterestbot, _Redditbot];
 const engineList = [_WebKit, _Trident, _Gecko, _Servo, _Presto, _KHTML];
 const itemList = [].concat(browserList,brandList,appList,robotList);
 
@@ -143,18 +152,22 @@ engineList.forEach(item=>{
 
 const fixedParam = function(param){
     let {userAgent,engine,browser,browserVersion} = param;
-    const shellBrowserMatch = browser == 'Chrome' && userAgent.match(/(\S+Browser)\/([\d.]+)/);
+    // 只有识别到通用外壳时才按 *Browser/ 令牌改名，否则未收录的外壳串会写进 browser 字段
+    const shellBrowserMatch = (browser == 'Chrome'||browser == 'Safari') && userAgent.match(/(\S+Browser)\/([\d.]+)/);
     if(shellBrowserMatch){
         browser = shellBrowserMatch[1];
         browserVersion = shellBrowserMatch[2];
-        if(!browserVersion){
-            browserVersion = userAgent.match(/Version\/([\d.]+)/)?.[1]||'';
-        }
     }
-    if (_Edge.parse(userAgent).is) {
-        engine = parseInt(_Edge.parse(userAgent).version)>75?'Blink':'EdgeHTML';
-    } else if (_Chrome.parse(userAgent).is&&parseInt(_Chrome.parse(userAgent).version) > 27) {
-        engine = 'Blink';
+    // iOS 上的 CriOS/FxiOS/EdgiOS 都是系统 WebKit 外壳，不能按 Chrome 令牌判成 Blink
+    const isIOSShell = /CriOS|FxiOS|EdgiOS/.test(userAgent);
+    const edge = _Edge.parse(userAgent);
+    if(edge.is){
+        engine = parseInt(edge.version)>75?'Blink':'EdgeHTML';
+    }else{
+        const chrome = _Chrome.parse(userAgent);
+        if(!isIOSShell&&chrome.is&&parseInt(chrome.version) > 27){
+            engine = 'Blink';
+        }
     }
     return {userAgent,engine,browser,browserVersion};
 };
@@ -165,9 +178,10 @@ export default {
         let browser = '';
         let browserVersion = '';
         for(let loader of itemList){
-            if(loader.parse(ua).is){
+            let item = loader.parse(ua);
+            if(item.is){
                 browser = loader.name;
-                browserVersion = loader.parse(ua).version;
+                browserVersion = item.version;
             }
         }
         let engine = '';
@@ -181,7 +195,9 @@ export default {
         ({engine,browser,browserVersion} = fixedParam({userAgent:ua,engine,browser,browserVersion}));
 
         let isWebview = ua.includes('; wv)');
-        let isRobot = robotList.map(item=>item.name).includes(browser);
+        // 名单外的长尾爬虫兜底：按 bot/spider/crawler 词形识别，只置 isRobot，不改 browser
+        let isRobot = robotList.map(item=>item.name).includes(browser)
+            ||/(?:^|[^A-Za-z])[A-Za-z0-9]*(?:spider|crawler|slurp|bot|crawl)(?:[-_][A-Za-z0-9]+)?(?=[-/;(\s)]|$)/i.test(ua);
 
         return {
             browser,
@@ -205,11 +221,12 @@ export default {
                 browserVersion = await loader.version();
             }
         }
-        
+
         // 修正
         ({engine,browser,browserVersion} = fixedParam({userAgent,engine,browser,browserVersion}));
 
-        let cookieEnabled = globalThis?.navigator?.cookieEnabled;
+        // 取不到 Cookie 状态时用 null 表示未知，不谎报 false
+        let cookieEnabled = typeof globalThis?.navigator?.cookieEnabled == 'boolean'?globalThis.navigator.cookieEnabled:null;
 
         return {
             browser,

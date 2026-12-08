@@ -6,6 +6,7 @@ import globalThis from './runtime/globalThis.js';
 import userAgent from './runtime/userAgent.js';
 
 let deviceList = [_Mobile,_Tablet,_Wearable];
+
 deviceList.forEach(item=>{
     if(!item.is){
         item.is = async function(){
@@ -29,7 +30,8 @@ export default {
     },
     async getInfo(){
         let devicePixelRatio = globalThis?.devicePixelRatio||1;
-        let deviceMemory = globalThis?.navigator?.deviceMemory||4;
+        // 不支持 deviceMemory 的浏览器（Safari、Firefox）不给假数据，用 null 表示未知
+        let deviceMemory = globalThis?.navigator?.deviceMemory||null;
         let data = this.parse();
         for(let loader of deviceList){
             if(await loader.is()){
