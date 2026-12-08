@@ -30,9 +30,15 @@ export default {
     async getInfo(){
         let devicePixelRatio = globalThis?.devicePixelRatio||1;
         let deviceMemory = globalThis?.navigator?.deviceMemory||4;
+        let data = this.parse();
+        for(let loader of deviceList){
+            if(await loader.is()){
+                data.device = loader.name;
+            }
+        }
         return Object.assign({
             devicePixelRatio,
             deviceMemory
-        },this.parse());
+        },data);
     }
 }

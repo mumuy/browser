@@ -115,7 +115,7 @@ let info = {
     "userAgent": "",
 };
 let browserList = ['Chrome','Safari','Firefox','Edge','IE','Opera','360','360SE','360EE','360AI','QQBrowser','Sogou','Liebao','Maxthon','TheWorld','Quark','2345Browser','115Browser','UC','QQ','Wechat','Yandex','Vivaldi','Vivo','Meizu','Xiaomi','OPPO','OnePlus','Huawei','HONOR','Lenovo','Brave','Alipay','Taobao','Toutiao','Whale','Samsung','Waterfox'];
-let systemList = ['Windows','Windows Phone','Linux','Android','macOS','iOS','HarmonyOS','FreeBSD','Debian','Ubuntu','UOS','BlackBerry','Chrome OS'];
+let systemList = ['Windows','Windows Phone','Linux','Android','macOS','iOS','iPadOS','HarmonyOS','FreeBSD','Debian','Ubuntu','UOS','BlackBerry','Chrome OS'];
 const languageMap = {
     // 中文与大中华地区
     "zh-CN": "简体中文（中国大陆）",
