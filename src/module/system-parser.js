@@ -30,8 +30,10 @@ import _Fuchsia from './system/Fuchsia.js';
 
 import userAgent from './runtime/userAgent.js';
 import globalThis from './runtime/globalThis.js';
+import getHighEntropyValues from './utils/getHighEntropyValues.js';
 
 const systemList = [_Windows, _Linux, _macOS, _Android, _HarmonyOS, _Ubuntu, _FreeBSD, _OpenBSD, _Debian, _Deepin, _iOS, _iPadOS, _Windows_Phone, _BlackBerry, _MeeGo, _Symbian, _Chrome_OS, _WebOS, _UOS, _CentOS, _Fedora, _Gentoo, _Red_Hat, _SUSE, _Slackware, _Wear_OS, _Tizen, _watchOS, _Fuchsia];
+
 systemList.forEach(item=>{
     if(!item.is){
         item.is = async function(){
@@ -52,20 +54,30 @@ export default {
         let system = '';
         let systemVersion = '';
         for(let loader of systemList){
-            if(loader.parse(ua).is){
+            let item = loader.parse(ua);
+            if(item.is){
                 system = loader.name;
-                systemVersion = loader.parse(ua).version;
+                systemVersion = item.version;
             }
         }
 
         let platform = '';
-        if(ua.match(/(Win64|x64|WOW64|x86_64)/i)){
+        // Win64/Win32 令牌只在 Windows UA 里出现，Linux x86_64、CrOS x86_64 不能算 Windows
+        if(ua.includes('Windows')&&ua.match(/(Win64|x64|WOW64)/i)){
             platform = 'Win64';
-        }else if(ua.match(/(Win32|x86|WOW32)/i)){
+        }else if(ua.includes('Windows')&&ua.match(/(Win32|x86|WOW32)/i)){
             platform = 'Win32';
-        }else if(ua.match(/aarch64|arm64/)){
+        }else if(ua.includes('Windows CE')){
+            platform = 'WinCE';
+        }else if(ua.includes('Windows')&&ua.match(/ARM64|aarch64/i)){
             platform = 'ARM64';
-        }else if(ua.match(/arm32/)){
+        }else if(ua.includes('Windows')&&ua.match(/ARM/i)){
+            platform = 'WinARM';
+        }else if(ua.match(/x86_64|x64|AMD64/i)){
+            platform = 'x64';
+        }else if(ua.match(/aarch64|arm64/i)){
+            platform = 'ARM64';
+        }else if(ua.match(/arm32/i)){
             platform = 'ARM32';
         }else if(ua.match(/iPhone/)){
             platform = 'iPhone';
@@ -81,14 +93,24 @@ export default {
         let keyStr = ua+'|'+platform;
         if(keyStr.match(/armv?\d+/i)){
             architecture = 'arm';
-        }else if(keyStr.match(/aarch64/)){
+        }else if(keyStr.match(/aarch64|arm64/i)){
             architecture = 'arm';
         }else if(keyStr.match(/loongarch64/)){
             architecture = 'loongarch';
+        }else if(system === 'iOS'||system === 'iPadOS'||system === 'watchOS'||system === 'HarmonyOS'){
+            // 苹果移动设备与鸿蒙 UA 无架构令牌，iPhone 5s（2013）之后全是 arm64
+            architecture = 'arm';
+        }else if(system === 'Android'){
+            // 安卓机型串无架构令牌，Google Play 自 2021 年起要求 64 位，x86 模拟器与极少数老机除外
+            architecture = 'arm';
         }else{
             architecture = 'x86';
         }
         let bitness = ua.match(/Win64|x64|WOW64|x86_64|aarch64|arm64|loongarch64/i)?64:32;
+        // 苹果全系与主流安卓机早已只发 64 位内核，UA 冻结后无令牌只能按系统推断
+        if(bitness === 32 && (system === 'iOS'||system === 'iPadOS'||system === 'watchOS'||system === 'macOS'||system === 'Android'||system === 'HarmonyOS')){
+            bitness = 64;
+        }
 
         return {
             system,
@@ -113,13 +135,13 @@ export default {
             }
         }
 
-        if(globalThis?.navigator?.platform){
+        // navigator.platform 在 64 位 Windows 上恒为 Win32，只在 UA 推不出平台时兜底
+        if(!platform&&globalThis?.navigator?.platform){
             platform = globalThis.navigator.platform;
         }
-        if(globalThis?.navigator?.userAgentData){
-            architecture = await globalThis.navigator.userAgentData?.getHighEntropyValues(['architecture']).then(item => item.architecture||architecture);
-            bitness =  await globalThis.navigator.userAgentData?.getHighEntropyValues(['bitness']).then(item => +item.bitness||bitness);
-        }
+        const hints = await getHighEntropyValues();
+        architecture = hints.architecture||architecture;
+        bitness = +hints.bitness||bitness;
 
         let cores = 1;
         if(globalThis?.navigator?.hardwareConcurrency){

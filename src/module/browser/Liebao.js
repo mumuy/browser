@@ -27,6 +27,6 @@ export default {
         };
     },
     is(){
-        return this.parse().is||globalThis?.liebao;
+        return !!(this.parse().is||globalThis?.liebao);
     }
 }

@@ -4,11 +4,9 @@ export default {
     name:'HONOR',
     parse(ua = userAgent){
         return {
-            is:ua.includes('HONOR')
-                ||ua.includes('bdhonorbrowser/'),
-            version:ua.match(/bdhonorbrowser\/([\d.]+)/)?.[1]
-                ||ua.match(/Version\/([\d.]+)/)?.[1]
-                ||''
+            // 机型串里也含 HONOR，只认荣耀浏览器自己的 token
+            is:ua.includes('bdhonorbrowser/'),
+            version:ua.match(/bdhonorbrowser\/([\d.]+)/)?.[1]||''
         };
     }
 }

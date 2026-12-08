@@ -6,13 +6,14 @@ export default {
         return {};
     },
     async getInfo(){
-        let isCharging = true;
-        let battery = 1;
+        // Battery API 缺失时（Safari、Firefox）不给假数据，用 null 表示未知
+        let isCharging = null;
+        let battery = null;
         if(globalThis?.navigator?.getBattery){
             const batteryManager = await globalThis.navigator.getBattery().catch(()=>null);
             if(batteryManager){
                 isCharging = batteryManager.charging;
-                battery = +batteryManager.level||-1;
+                battery = typeof batteryManager.level === 'number'?batteryManager.level:null;
             }
         }
 

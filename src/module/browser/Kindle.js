@@ -5,7 +5,9 @@ export default {
     parse(ua = userAgent){
         return {
             is:ua.includes('Kindle')|| ua.includes('Silk/'),
-            version:ua.match(/Version\/([\d.]+)/)?.[1]||''
+            version:ua.match(/Silk\/([\d.]+)/)?.[1]
+                ||ua.match(/Version\/([\d.]+)/)?.[1]
+                ||''
         };
     }
 }

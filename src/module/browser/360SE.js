@@ -11,6 +11,7 @@ export default {
     name:'360SE',
     parse(ua = userAgent){
         let hash = {
+            '148':'17.1',
             '132':'16.0',
             '122':'15.3',
             '114':'15.0',
@@ -27,7 +28,8 @@ export default {
         };
         let chrome_version = parseInt(_Chrome.parse(ua).version);
         return {
-            is:ua.includes('360SE'),
+            is:ua.includes('360SE')
+                ||ua.includes('360SEBrowser'),
             version:hash[chrome_version]||''
         };
     },
@@ -36,7 +38,7 @@ export default {
         if(await _360.is()){
             if(getMime("type", "application/gameplugin")){
                 isMatch = true;
-            }else if(globalThis?.navigator?.userAgentData?.brands.filter(item=>item.brand=='Not.A/Brand').length){
+            }else if(globalThis?.navigator?.userAgentData?.brands?.filter(item=>item.brand=='Not.A/Brand').length){
                 isMatch = true;
             }
         }

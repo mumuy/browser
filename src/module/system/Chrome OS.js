@@ -5,9 +5,7 @@ export default {
     parse(ua = userAgent){
         return {
             is:ua.includes('CrOS'),
-            version:ua.match(/MSIE ([\d.]+)/)?.[1]
-                ||ua.match(/rv:([\d.]+)/)?.[1]
-                ||''
+            version:ua.match(/CrOS \S+ ([\d.]+)/)?.[1]||''
         };
     }
 }

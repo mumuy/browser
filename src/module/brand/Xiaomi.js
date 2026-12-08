@@ -5,7 +5,7 @@ export default {
     parse(ua = userAgent){
         return {
             is:ua.includes('MiuiBrowser'),
-            version:ua.match(/115Browser\/([\d.]+)/)?.[1]||''
+            version:ua.match(/MiuiBrowser\/([\d.]+)/)?.[1]||''
         };
     }
 }

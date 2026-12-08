@@ -4,10 +4,18 @@ import getMD5 from '../utils/getMD5.js';
 export default {
     name:'canvas',
     async getInfo(){
-        let $canvas = globalThis.document.createElement("canvas");
+        let $canvas = globalThis?.document?.createElement("canvas");
+        if(!$canvas){
+            // Node、Web Worker 等无 DOM 环境
+            return getMD5('canvas error');
+        }
         $canvas.width = 1000;
         $canvas.height = 200;
         let context = $canvas.getContext("2d");
+        if(!context){
+            // canvas 被禁用（部分隐私模式）时 2d 上下文为 null
+            return getMD5('canvas error');
+        }
         context.textBaseline = "alphabetic";
         context.fillStyle = "#f60";
         context.fillRect(150, 50, 100, 100);
@@ -25,7 +33,7 @@ export default {
         context.fill();
         context.fillStyle = "rgb(255,0,255)";
         context.beginPath();
-        context.arc(75, 50, 50, 0, Math.PI * 2, true),
+        context.arc(75, 50, 50, 0, Math.PI * 2, true);
         context.closePath();
         context.fill();
         context.fillStyle = "rgb(255,255,0)";
@@ -33,7 +41,11 @@ export default {
         context.arc(100, 100, 50, 0, Math.PI * 2, true);
         context.closePath();
         context.fill();
-        let rawData = $canvas.toDataURL();
-        return getMD5(rawData);
+        try{
+            return getMD5($canvas.toDataURL());
+        }catch{
+            // 隐私模式或画布被污染时 toDataURL 直接抛错
+            return getMD5('canvas error');
+        }
     }
 };

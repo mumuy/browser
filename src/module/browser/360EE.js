@@ -23,7 +23,8 @@ export default {
         };
         let chrome_version = parseInt(_Chrome.parse(ua).version);
         return {
-            is:ua.includes('360EE'),
+            is:ua.includes('360EE')
+                ||ua.includes('360EEBrowser'),
             version:ua.match(/Browser \(v([\d.]+)/)?.[1]
                 ||hash[chrome_version]
                 ||''
@@ -34,7 +35,7 @@ export default {
         if(getMime('type','application/cenroll.cenroll.version.1')||getMime('type','application/hwepass2001.installepass2001')){
             isMatch = true;
         }else if(await _360.is()){
-            if(globalThis?.navigator?.userAgentData?.brands.find(item=>item.brand=='Not A(Brand'||item.brand=='Not?A_Brand')){
+            if(globalThis?.navigator?.userAgentData?.brands?.find(item=>item.brand=='Not A(Brand'||item.brand=='Not?A_Brand')){
                 isMatch = true;
             }
         }

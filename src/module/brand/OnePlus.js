@@ -4,8 +4,8 @@ export default {
     name:'OnePlus',
     parse(ua = userAgent){
         return {
-            is:ua.includes('ONEPLUS'),
-            version:''
+            is:ua.includes('OnePlusBrowser'),
+            version:ua.match(/OnePlusBrowser\/([\d.]+)/)?.[1]||''
         };
     }
 }

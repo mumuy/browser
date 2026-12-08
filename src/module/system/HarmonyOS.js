@@ -3,7 +3,7 @@ import userAgent from '../runtime/userAgent.js';
 export default {
     name:'HarmonyOS',
     parse(ua = userAgent){
-        let version = ua.match(/HarmonyOS (\d+.\d+)/)?.[1]||ua.match(/OpenHarmony(\d+.\d+)/)?.[1]||ua.match(/ArkWeb\/(\d+.\d+)/)?.[1]||'';
+        let version = ua.match(/HarmonyOS (\d+\.\d+)/)?.[1]||ua.match(/OpenHarmony ?(\d+\.\d+)/)?.[1]||ua.match(/ArkWeb\/(\d+\.\d+)/)?.[1]||'';
         if(!version){
             let v = +ua.match(/HMSCore (\d+.\d+)/)?.[1]||0;
             if(v>=7.0){

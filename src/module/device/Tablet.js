@@ -11,7 +11,16 @@ export default {
         };
     },
     async is(){
-        return this.parse().is
-            ||(globalThis?.navigator.platform === 'MacIntel' && globalThis?.navigator.maxTouchPoints > 1);
+        if(this.parse().is){
+            return true;
+        }
+        // iPadOS 桌面版 UA 冻结为 Macintosh，真机 Mac 不支持触控
+        if(globalThis?.navigator?.platform === 'MacIntel' && globalThis?.navigator?.maxTouchPoints > 1){
+            return true;
+        }
+        // 安卓平板 UA 既无 Tablet/Pad 令牌也不含 Mobi，按 Android + 触摸 + 最小视边判断
+        return /Android/.test(userAgent||'')
+            && globalThis?.navigator?.maxTouchPoints > 0
+            && Math.min(globalThis?.innerWidth||0,globalThis?.innerHeight||0) >= 600;
     }
 }

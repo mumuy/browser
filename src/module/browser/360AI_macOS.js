@@ -5,7 +5,7 @@ export default {
     parse(ua = userAgent){
         return {
             is:ua.includes('360EEAI'),
-            version:ua.match(/360EE\/([\d.]+)/)?.[1]||''
+            version:ua.match(/360EEAI\/([\d.]+)/)?.[1]||''
         };
     }
 }

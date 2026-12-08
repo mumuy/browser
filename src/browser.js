@@ -22,6 +22,9 @@ import supportFontFamily from './module/support/font-family.js';
 import supportWebGL from './module/support/webgl.js';
 import supportNFC from './module/support/nfc.js';
 
+// 会话级缓存，缓存 Promise 让并发调用也只采集一次
+let infoCache = {};
+
 export default {
     parse(ua){
         let data = {};
@@ -34,7 +37,10 @@ export default {
         });
         return data;
     },
-    async getInfo(list = ['browser','system','device','gpu','network','battery','screen','language','timezone']){
+    async getInfo(list = ['browser','system','device','gpu','network','battery','screen','language','timezone'], refresh = false){
+        if(refresh){
+            infoCache = {};
+        }
         let parserList = [
             browserParser,
             systemParser,
@@ -46,16 +52,23 @@ export default {
             languageParser,
             timezoneParser
         ].filter(parser=>list.includes(parser.name));
-        let results = await Promise.all(parserList.map(parser=>parser.getInfo()));
+        // 某个采集器异常时只丢它自己的字段，不让整个 getInfo 失败
+        let results = await Promise.all(parserList.map(parser=>{
+            if(!infoCache[parser.name]){
+                infoCache[parser.name] = parser.getInfo().catch(()=>({}));
+            }
+            return infoCache[parser.name];
+        }));
         return Object.assign({}, ...results);
     },
     async getFingerprint(list = ['webgl','canvas','font','audio','mime']){
         let parserList = [
             getHashByWebGL, getHashByCanvas, getHashByFont, getHashByAudio, getHashByMime
         ].filter(parser=>list.includes(parser.name));
-        let {screenWidth, screenHeight, screenColorDepth, isTouch} = await screenParser.getInfo();
+        // 指纹只用屏幕尺寸等静态字段，不触发刷新率采样
+        let {screenWidth=0,screenHeight=0,screenColorDepth=0,isTouch=false} = screenParser.parse();
         let group = [userAgent, JSON.stringify({screenWidth, screenHeight, screenColorDepth, isTouch})];
-        let values = await Promise.all(parserList.map(parser=>parser.getInfo()));
+        let values = await Promise.all(parserList.map(parser=>parser.getInfo().catch(()=>'')));
         let data = {};
         parserList.forEach((parser, index)=>{
             data[parser.name] = values[index];
