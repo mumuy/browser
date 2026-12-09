@@ -38,7 +38,7 @@ let latest = await browser.getInfo(['battery','network'],true);
     "engine": "Blink",                  // 浏览器渲染引擎
     "system": "Windows",                // 操作系统名称
     "systemVersion": '10',              // 操作系统版本
-    "platform": "Win32",                // 系统平台
+    "platform": "Win32",                // 平台标识(navigator.platform 兼容值)
     "screenFPS":60,                     // 屏幕刷新率
     "screenWidth":1920,                 // 屏幕宽度
     "screenHeight":800,                 // 屏幕高度
@@ -273,7 +273,7 @@ console.log('[浏览器指纹]',data.value);
 </table>
 
 <table>
-    <caption><h3>platform - 硬件平台</h3></caption>
+    <caption><h3>platform - 平台标识(navigator.platform 兼容值)</h3></caption>
     <thead>
         <tr><th>值</th><th>描述</th></tr>
     </thead>
@@ -287,7 +287,8 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>Android</td><td>安卓系统</td></tr>
         <tr><td>WinARM</td><td>Windows ARM(含 Windows RT)</td></tr>
         <tr><td>x64</td><td>64 位 x86 平台</td></tr>
-        <tr><td>ARM64</td><td>64 位 ARM 平台</td></tr>
+        <tr><td>x86</td><td>32 位 x86 平台</td></tr>
+        <tr><td>ARM64</td><td>64 位 ARM 平台(Windows/Linux 同值)</td></tr>
         <tr><td>ARM32</td><td>32 位 ARM 平台</td></tr>
         <tr><td colspan="2">...</td></tr>
     </tbody>
