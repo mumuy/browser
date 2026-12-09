@@ -10,6 +10,9 @@ const ua = {
     windowsArm64:'Mozilla/5.0 (Windows NT 10.0; ARM64; Touch) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0',
     windowsRT:'Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2; ARM; Touch)',
     windowsCE:'Mozilla/4.0 (compatible; MSIE 6.0; Windows CE; IEMobile 7.11)',
+    windowsCEX86:'Mozilla/4.0 (compatible; MSIE 6.0; Windows CE; IEMobile 7.11; x86)',
+    windowsPhone10:'Mozilla/5.0 (Windows Phone 10.0; Android 6.0.1; Microsoft; Lumia 950) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/52.0.2743.116 Mobile Safari/537.36 Edge/15.15063',
+    windowsPhone81:'Mozilla/5.0 (Windows Phone 8.1; ARM; Microsoft; Lumia 930) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/46.0.2490.76 Mobile Safari/537.36 Edge/12.10536',
     macChrome:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     macSafari:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15',
     iPhone:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
@@ -19,6 +22,9 @@ const ua = {
     harmonyOS:'Mozilla/5.0 (Phone; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1 Mobile HuaweiBrowser/13.0.5.301',
     linuxX64:'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     chromeOS:'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    freebsdAmd64:'Mozilla/5.0 (X11; FreeBSD amd64; rv:109.0) Gecko/20100101 Firefox/115.0',
+    linuxArmv7:'Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    linuxI686:'Mozilla/5.0 (X11; Linux i686) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     qqBrowser:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.212 Safari/537.36 QQBrowser/7.5.16328.400',
     ucBrowser:'Mozilla/5.0 (Linux; U; Android 12; zh-CN; PEHM00 Build/SKQ1.211019.001) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 UCBrowser/15.5.2.1223 UCCore/2.6.6.0084 Mobile Safari/537.36',
     operaMini:'Mozilla/5.0 (iPhone; CPU iPhone OS 11_3 like Mac OS X) AppleWebKit/604.1.34 (KHTML, like Gecko) OPiOS/16.0.1.134363 Mobile/15E216 Safari/604.1',
@@ -96,6 +102,7 @@ describe('system - 系统与平台识别',()=>{
         assert.equal(browser.parse(ua.windowsArm64).platform,'ARM64');
         assert.equal(browser.parse(ua.windowsRT).systemVersion,'RT');
         assert.equal(browser.parse(ua.windowsRT).platform,'WinARM');
+        assert.equal(browser.parse(ua.windowsRT).architecture,'arm');
     });
     it('苹果 UA 冻结时按 Safari 版本推断 macOS',()=>{
         assert.equal(browser.parse(ua.macChrome).system,'macOS');
@@ -130,7 +137,25 @@ describe('system - 系统与平台识别',()=>{
     });
     it('Windows CE 归为移动设备',()=>{
         assert.equal(browser.parse(ua.windowsCE).platform,'WinCE');
+        assert.equal(browser.parse(ua.windowsCEX86).platform,'WinCE');
         assert.equal(browser.parse(ua.windowsCE).device,'Mobile');
+    });
+    it('Windows Phone 的 Android 兼容令牌不算安卓平台',()=>{
+        assert.equal(browser.parse(ua.windowsPhone10).system,'Windows Phone');
+        assert.equal(browser.parse(ua.windowsPhone10).platform,'');
+        assert.equal(browser.parse(ua.windowsPhone81).platform,'WinARM');
+        assert.equal(browser.parse(ua.windowsPhone81).architecture,'arm');
+    });
+    it('BSD 的 amd64 算 64 位',()=>{
+        assert.equal(browser.parse(ua.freebsdAmd64).platform,'x64');
+        assert.equal(browser.parse(ua.freebsdAmd64).bitness,64);
+    });
+    it('32 位架构令牌也能给出平台',()=>{
+        assert.equal(browser.parse(ua.linuxArmv7).platform,'ARM32');
+        assert.equal(browser.parse(ua.linuxArmv7).architecture,'arm');
+        assert.equal(browser.parse(ua.linuxArmv7).bitness,32);
+        assert.equal(browser.parse(ua.linuxI686).platform,'x86');
+        assert.equal(browser.parse(ua.linuxI686).bitness,32);
     });
 });
 

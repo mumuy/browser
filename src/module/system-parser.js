@@ -63,21 +63,24 @@ export default {
 
         let platform = '';
         // Win64/Win32 令牌只在 Windows UA 里出现，Linux x86_64、CrOS x86_64 不能算 Windows
-        if(ua.includes('Windows')&&ua.match(/(Win64|x64|WOW64)/i)){
+        // Windows CE 要先判，否则 UA 里的 x86 令牌会把它算成 Win32
+        if(ua.includes('Windows CE')){
+            platform = 'WinCE';
+        }else if(ua.includes('Windows')&&ua.match(/(Win64|x64|WOW64)/i)){
             platform = 'Win64';
         }else if(ua.includes('Windows')&&ua.match(/(Win32|x86|WOW32)/i)){
             platform = 'Win32';
-        }else if(ua.includes('Windows CE')){
-            platform = 'WinCE';
         }else if(ua.includes('Windows')&&ua.match(/ARM64|aarch64/i)){
             platform = 'ARM64';
         }else if(ua.includes('Windows')&&ua.match(/ARM/i)){
             platform = 'WinARM';
         }else if(ua.match(/x86_64|x64|AMD64/i)){
             platform = 'x64';
+        }else if(ua.match(/i686|i386/i)){
+            platform = 'x86';
         }else if(ua.match(/aarch64|arm64/i)){
             platform = 'ARM64';
-        }else if(ua.match(/arm32/i)){
+        }else if(ua.match(/arm32|armv\d+l|aarch32/i)){
             platform = 'ARM32';
         }else if(ua.match(/iPhone/)){
             platform = 'iPhone';
@@ -85,13 +88,14 @@ export default {
             platform = 'iPad';
         }else if(ua.match(/iPod/)){
             platform = 'iPod';
-        }else if(ua.match(/Android/)){
+        }else if(ua.match(/Android/)&&!ua.includes('Windows Phone')){
+            // Windows Phone 10 的 UA 带 Android 兼容令牌，不能当成安卓平台
             platform = 'Android';
         }
     
         let architecture = '';
         let keyStr = ua+'|'+platform;
-        if(keyStr.match(/armv?\d+/i)){
+        if(keyStr.match(/armv?\d+|\bARM\b/i)){
             architecture = 'arm';
         }else if(keyStr.match(/aarch64|arm64/i)){
             architecture = 'arm';
@@ -106,7 +110,7 @@ export default {
         }else{
             architecture = 'x86';
         }
-        let bitness = ua.match(/Win64|x64|WOW64|x86_64|aarch64|arm64|loongarch64/i)?64:32;
+        let bitness = ua.match(/Win64|x64|WOW64|x86_64|AMD64|aarch64|arm64|loongarch64/i)?64:32;
         // 苹果全系与主流安卓机早已只发 64 位内核，UA 冻结后无令牌只能按系统推断
         if(bitness === 32 && (system === 'iOS'||system === 'iPadOS'||system === 'watchOS'||system === 'macOS'||system === 'Android'||system === 'HarmonyOS')){
             bitness = 64;
