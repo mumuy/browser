@@ -38,30 +38,30 @@ let latest = await browser.getInfo(['battery','network'],true);
     "engine": "Blink",                  // 浏览器渲染引擎
     "system": "Windows",                // 操作系统名称
     "systemVersion": '10',              // 操作系统版本
-    "platform": "Win32",                // 系统平台(Win32/Win64/WinARM/WinCE/MacIntel/iPhone…及 x64/ARM64/ARM32)
+    "platform": "Win32",                // 系统平台
     "screenFPS":60,                     // 屏幕刷新率
     "screenWidth":1920,                 // 屏幕宽度
     "screenHeight":800,                 // 屏幕高度
-    "screenOrientation":'landscape-primary',    // 浏览器屏幕方向(无法获取为空串)
+    "screenOrientation":'landscape-primary',    // 浏览器屏幕方向
     "clientWidth":1920,                 // 浏览器可视区域宽度
     "clientHeight":640,                 // 浏览器可视区域高度
     "device": "PC",                     // 设备类型
     "devicePixelRatio":1,               // 设备分辨率比
-    "deviceMemory":8,                   // 设备大致内存大小(不支持该 API 为 null)
-    "architecture": "x86",              // 芯片架构(Apple/Android 无 Client Hints，为推断值)
-    "bitness": 64,                      // CPU架构位数(Apple/Android 为推断值)
+    "deviceMemory":8,                   // 设备大致内存大小
+    "architecture": "x86",              // 芯片架构
+    "bitness": 64,                      // CPU架构位数
     "gpu": "Google",                    // GPU厂商
     "gpuModel": "Vulkan 1.3.0",         // GPU型号
-    "ip":'8.8.8.8',                     // IP地址(WebRTC 探测，优先公网地址；关闭或无公网时可能为局域网地址，探测不到为空串)
+    "ip":'8.8.8.8',                     // IP地址
     "bandWidth":10,                     // 网络带宽(Mbps)
     "isOnline": true,                   // 是否联网
-    "language": "zh_CN",                // 所用语言(无法获取为空串)
-    "network": "wifi",                  // 网络类型(无法判断为空串)
-    "timezone":'Asia/Shanghai',         // 所处时区(无法获取为空串)
+    "language": "zh_CN",                // 所用语言
+    "network": "wifi",                  // 网络类型
+    "timezone":'Asia/Shanghai',         // 所处时区
     "timezoneOffset":8,                 // 时区偏移(小时)
-    "battery":0.86,                     // 电池电量(0~1)，无法获取为 null
-    "isCharging":false,                 // 是否充电，无法获取为 null
-    "cookieEnabled":true,               // 是否启用 Cookie，无法获取为 null
+    "battery":0.86,                     // 电池电量(0~1)
+    "isCharging":false,                 // 是否充电
+    "cookieEnabled":true,               // 是否启用 Cookie
     "cores":8,                          // CPU 逻辑核心数
     "screenColorDepth":24,              // 屏幕颜色深度
     "screenPixelDepth":24,              // 屏幕像素深度
@@ -286,9 +286,9 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>iPad</td><td>苹果平板</td></tr>
         <tr><td>Android</td><td>安卓系统</td></tr>
         <tr><td>WinARM</td><td>Windows ARM(含 Windows RT)</td></tr>
-        <tr><td>x64</td><td>由 User-Agent Client Hints 探测到的 64 位 x86 平台</td></tr>
-        <tr><td>ARM64</td><td>由 User-Agent Client Hints 探测到的 64 位 ARM 平台</td></tr>
-        <tr><td>ARM32</td><td>由 User-Agent Client Hints 探测到的 32 位 ARM 平台</td></tr>
+        <tr><td>x64</td><td>64 位 x86 平台</td></tr>
+        <tr><td>ARM64</td><td>64 位 ARM 平台</td></tr>
+        <tr><td>ARM32</td><td>32 位 ARM 平台</td></tr>
         <tr><td colspan="2">...</td></tr>
     </tbody>
 </table>
