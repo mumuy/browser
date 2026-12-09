@@ -169,7 +169,7 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>Snapchat</td><td>Snapchat客户端</td></tr>
         <tr><td>Baidu</td><td>百度客户端</td></tr>
         <tr><td rowspan="32">爬虫</td>
-        <td>Googlebot</td><td>谷歌爬虫(含 AdsBot-Google、Mediapartners-Google、GoogleOther、Google-Extended)</td></tr>
+        <td>Googlebot</td><td>谷歌爬虫</td></tr>
         <tr><td>Baiduspider</td><td>百度爬虫</td></tr>
         <tr><td>Sogouspider</td><td>搜狗爬虫</td></tr>
         <tr><td>Bingbot</td><td>必应爬虫</td></tr>
@@ -180,9 +180,9 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>YandexBot</td><td>Yandex搜索引擎爬虫</td></tr>
         <tr><td>Yahoo</td><td>雅虎蜘蛛</td></tr>
         <tr><td>TelegramBot</td><td>Telegram蜘蛛</td></tr>
-        <tr><td>ChatGPT</td><td>OpenAI 蜘蛛(GPTBot、OAI-SearchBot、ChatGPT-User)</td></tr>
+        <tr><td>ChatGPT</td><td>OpenAI 蜘蛛</td></tr>
         <tr><td>Twitterbot</td><td>Twitter蜘蛛</td></tr>
-        <tr><td>ClaudeBot</td><td>Anthropic 蜘蛛(ClaudeBot、Claude-User、anthropic-ai)</td></tr>
+        <tr><td>ClaudeBot</td><td>Anthropic 蜘蛛</td></tr>
         <tr><td>DuckDuckBot</td><td>DuckDuckGo蜘蛛</td></tr>
         <tr><td>Amazonbot</td><td>亚马逊蜘蛛</td></tr>
         <tr><td>Applebot</td><td>苹果蜘蛛</td></tr>
@@ -190,14 +190,14 @@ console.log('[浏览器指纹]',data.value);
         <tr><td>MJ12bot</td><td>Majestic SEO 链接分析</td></tr>
         <tr><td>AhrefsBot</td><td>AhrefsBot 外链分析</td></tr>
         <tr><td>PerplexityBot</td><td>Perplexity AI 爬虫</td></tr>
-        <tr><td>FacebookBot</td><td>Meta AI 蜘蛛(FacebookBot、meta-external*)</td></tr>
-        <tr><td>GrokBot</td><td>xAI Grok 蜘蛛(GrokBot、Grok-DeepSearch)</td></tr>
+        <tr><td>FacebookBot</td><td>Meta AI 蜘蛛</td></tr>
+        <tr><td>GrokBot</td><td>xAI Grok 蜘蛛</td></tr>
         <tr><td>CCBot</td><td>Common Crawl 爬虫</td></tr>
         <tr><td>DuckAssistBot</td><td>DuckDuckGo AI 助手爬虫</td></tr>
         <tr><td>SemrushBot</td><td>SEO综合分析</td></tr>
         <tr><td>LinkedInBot</td><td>领英链接预览蜘蛛</td></tr>
         <tr><td>Discordbot</td><td>Discord链接预览蜘蛛</td></tr>
-        <tr><td>Slackbot</td><td>Slack蜘蛛(Slackbot、Slackbot-LinkExpanding、Slack-ImgProxy)</td></tr>
+        <tr><td>Slackbot</td><td>Slack蜘蛛</td></tr>
         <tr><td>Pinterestbot</td><td>Pinterest Rich Pins 蜘蛛</td></tr>
         <tr><td>Redditbot</td><td>Reddit链接预览蜘蛛</td></tr>
         <tr><td>Headless</td><td>谷歌无头浏览器</td></tr>
