@@ -8,7 +8,7 @@
 
 该 Javascript 库 / 模块可以用于前端也可以用于后端 Nodejs 中。
 
-1. 直接下载 dist/browser.min.js，然后使用 `<script>`标签引入，可以得到全局函数 `browser`.
+1. 直接下载 [dist/browser.min.js](https://passer-by.com/browser/dist/browser.min.js)，然后使用 `<script>`标签引入，可以得到全局函数 `browser`.
 2. 使用 npm 进行包管理，具体为：
 
     > **npm install browser-tool**
@@ -30,6 +30,9 @@ let info = await browser.getInfo();
 // 结果按会话缓存，电量、IP、刷新率等会变化的字段要重新采集时第二个参数传 true
 let latest = await browser.getInfo(['battery','network'],true);
 ```
+
+> dist 由 GitHub Actions 构建发布，不再提交到仓库；本地开发执行 `npm install && npm run build` 生成。
+
 #### 返回
 ```js
 {

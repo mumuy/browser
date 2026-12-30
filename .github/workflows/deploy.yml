@@ -1,0 +1,57 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  # 不取消正在进行的部署，避免线上站点停在半完成状态
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Babel 8 要求 Node ^22.18 || >=24.11
+          node-version: 24
+      - name: Install dependencies
+        # @rollup/plugin-babel 的 peer 仍声明 @babel/core ^7，与本仓库的 Babel 8 冲突
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Test
+        run: npm test
+      - name: Build dist
+        run: npm run build
+      - name: Upload dist
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - name: Assemble site
+        # dist 不提交到仓库，站点根目录在这里组装后交给 Pages
+        run: |
+          mkdir -p _site
+          cp -r index.html stat.html static dist _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

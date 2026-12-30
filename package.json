@@ -47,7 +47,8 @@
     "scripts": {
         "build": "rollup -c",
         "watch": "rollup -wc",
-        "test": "node --test \"test/*.test.mjs\""
+        "test": "node --test \"test/*.test.mjs\"",
+        "prepare": "npm run build"
     },
     "homepage": "https://passer-by.com/browser/",
     "directories": {}
